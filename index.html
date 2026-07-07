@@ -921,6 +921,29 @@ var IMG = {"5": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMD
       '</div>';
     });
 
+    /* hour of day */
+    var htot = {};
+    list.forEach(function(e){
+      var h = new Date(e.t).getHours();
+      htot[h] = (htot[h]||0) + e.v;
+    });
+    var hkeys = Object.keys(htot).map(Number).sort(function(a,b){ return a-b; });
+    if(hkeys.length > 1){
+      var hmax = 0;
+      hkeys.forEach(function(h){ if(htot[h] > hmax) hmax = htot[h]; });
+      html += '<div class="asec">A que horas chegam</div>';
+      hkeys.forEach(function(h){
+        var deep = htot[h] === hmax;
+        html += '<div class="brow">' +
+          '<span class="bl">' + String(h).padStart(2,"0") + 'h–' + String((h+1)%24).padStart(2,"0") + 'h</span>' +
+          '<span class="btrack"><span class="bfill" style="width:' +
+            Math.max(3, Math.round(htot[h]/hmax*100)) + '%;background:' +
+            (deep ? 'linear-gradient(90deg,#8C671F,#C9A24C)' : 'rgba(160,120,44,.45)') + '"></span></span>' +
+          '<span class="bv">' + fmt(htot[h]) + ' €</span>' +
+        '</div>';
+      });
+    }
+
     /* per shift type */
     if(SCHEDULE[k]){
       var stot = {};
